@@ -1,0 +1,258 @@
+{
+  "name": "n8n line robot",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer LINE Messaging API"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"replyToken\": \"{{ $('Webhook').item.json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": {{ JSON.stringify($json.output) }}\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1168,
+        -400
+      ],
+      "id": "2dbd10b9-f759-4554-8377-0bf333f37192",
+      "name": "HTTP Request1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.events[0].source.userId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        -176
+      ],
+      "id": "16732545-e6d8-49e4-b5e1-341c28d4c488",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.events[0].message.text }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant \n使用繁體中文回答\n當使用者提到收集股票資料則啟用tool，輸出網址並更改指令提到的股票代碼(有多個股票代碼，分別輸出每個股票代碼的網址，一次輸出一個網址給tool)https://query1.finance.yahoo.com/v8/finance/chart/{股票代碼}.TW 給tool，有幾個股票代碼就輸出幾次，回傳最後的google_sheet_url，股號，超買，超賣，起漲，起跌訊號"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -400
+      ],
+      "id": "0b881855-c8e7-4d72-bc26-b58981790b20",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "224bc05a-2b8a-4257-902f-6f685d8aece0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        -400
+      ],
+      "id": "9441818f-3345-4aca-b9a5-8782d389f445",
+      "name": "Webhook",
+      "webhookId": "224bc05a-2b8a-4257-902f-6f685d8aece0"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        688,
+        -176
+      ],
+      "id": "f04d2001-0b3a-4831-87a7-1784cc86134e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Google Gemini API",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "JnQyo6UqUeY1Ms10",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/JnQyo6UqUeY1Ms10",
+          "cachedResultName": "stock"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prompt": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('prompt', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -176
+      ],
+      "id": "0844403c-8d27-451b-9400-474a5667807a",
+      "name": "Call 'stock'"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "x-forwarded-for": "147.92.149.165",
+            "x-forwarded-proto": "https",
+            "x-forwarded-port": "443",
+            "host": "chang300105-n8n-free.hf.space",
+            "x-amzn-trace-id": "Root=1-68c9384e-532326223a4b55dc7c1dc852",
+            "content-length": "579",
+            "x-line-signature": "A50TQuSERbERBPe/hBPiDFMnO7EUIBNUenVJP1FfwEQ=",
+            "content-type": "application/json; charset=utf-8",
+            "user-agent": "LineBotWebhook/2.0",
+            "x-request-id": "AGEwAi, AGEwAi",
+            "x-ip-token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpcCI6IjE0Ny45Mi4xNDkuMTY1IiwidXNlciI6bnVsbCwidXVpZCI6bnVsbCwiZXJyb3IiOm51bGwsImV4cCI6MTc1ODAxNzY3NH0.Or1oJHSZCfmeIXYO54T1Eo3OMHlKegGqX1FipZyK61s",
+            "x-direct-url": "https://chang300105-n8n-free.hf.space/--replicas/ioac3/webhook/224bc05a-2b8a-4257-902f-6f685d8aece0"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "destination": "U9fa6622439378fd390aedc16e5ed2e9f",
+            "events": [
+              {
+                "type": "message",
+                "message": {
+                  "type": "text",
+                  "id": "579126527741395661",
+                  "quoteToken": "q1jghF3GEi6xhjwQTpr857lKgmLv-3kUNIWUb4QVleCp99jnzUjqsdNg4s1qAI1tOpFW6GanHFsSaymflzSxRn75sjj255tZR2H7k6nbPE_gBrNP836W2T3JyMYvayQXYX2jyWfWrdoYOU36ygWA2g",
+                  "text": "收集股票資料 2330"
+                },
+                "webhookEventId": "01K5907W401HCXTZJJXTVCK98B",
+                "deliveryContext": {
+                  "isRedelivery": false
+                },
+                "timestamp": 1758017613729,
+                "source": {
+                  "type": "user",
+                  "userId": "Ua0da29cc9a2b5291ac1e75f9410de5fa"
+                },
+                "replyToken": "2cb2a7fd923f4f149cb82902e902a7f6",
+                "mode": "active"
+              }
+            ]
+          },
+          "webhookUrl": "https://chang300105-n8n-free.hf.space/webhook/224bc05a-2b8a-4257-902f-6f685d8aece0",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'stock'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c3838cbe-7b0d-456c-b633-24cf25879e12",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04695fa805d662a7ca811a5d9568e6cc080c07e6ec9f81360f8146eccb701cc6"
+  },
+  "id": "VSOSM53iIJpsG0IN",
+  "tags": []
+}
